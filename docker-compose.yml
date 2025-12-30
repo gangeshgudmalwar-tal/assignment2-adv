@@ -1,0 +1,130 @@
+version: "3.8"
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: swifteats-app:dev
+    env_file:
+      - .env
+    ports:
+      - "8000:8000"
+    depends_on:
+      - postgres
+      - redis
+      - rabbitmq
+      - redpanda
+    networks:
+      - swifteats-net
+    volumes:
+      - ./:/usr/src/app
+    command: uvicorn src.app.main:app --host 0.0.0.0 --port 8000 --reload
+
+  postgres:
+    image: postgres:15
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: swifteats
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks:
+      - swifteats-net
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    ports:
+      - "6379:6379"
+    networks:
+      - swifteats-net
+    volumes:
+      - redisdata:/data
+
+  rabbitmq:
+    image: rabbitmq:3.11-management
+    environment:
+      RABBITMQ_DEFAULT_USER: guest
+      RABBITMQ_DEFAULT_PASS: guest
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    networks:
+      - swifteats-net
+    volumes:
+      - rabbitmqdata:/var/lib/rabbitmq
+
+  redpanda:
+    image: vectorized/redpanda:latest
+    command: redpanda start --overprovisioned --smp 1 --memory 1G --reserve-memory 0M --node-id 0 --check=false
+    ports:
+      - "9092:9092"
+      - "29092:29092"
+    networks:
+      - swifteats-net
+    environment:
+      - REDPANDA_AUTO_CREATE_TOPICS=true
+    volumes:
+      - redpandadata:/var/lib/redpanda/data
+
+  prometheus:
+    image: prom/prometheus:latest
+    volumes:
+      - ./deploy/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    ports:
+      - "9090:9090"
+    networks:
+      - swifteats-net
+
+  grafana:
+    image: grafana/grafana:9.0.0
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+    ports:
+      - "3000:3000"
+    networks:
+      - swifteats-net
+    depends_on:
+      - prometheus
+
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@local
+      PGADMIN_DEFAULT_PASSWORD: admin
+    ports:
+      - "8081:80"
+    networks:
+      - swifteats-net
+
+  mock-payment:
+    image: python:3.12-slim
+    command: >
+      sh -c "pip install flask && \
+      FLASK_APP=server python - <<'PY'\nfrom flask import Flask, jsonify, request\nimport time, random\napp=Flask(__name__)\n@app.route('/pay', methods=['POST'])\ndef pay():\n    time.sleep(random.uniform(0.5,1.5))\n    if random.random() < 0.1:\n        return jsonify({'status':'failed'}), 500\n    return jsonify({'status':'success','tx_id':'tx_'+str(random.randint(1000,9999))})\nif __name__=='__main__':\n    app.run(host='0.0.0.0', port=8080)\nPY"
+    ports:
+      - "8080:8080"
+    networks:
+      - swifteats-net
+
+  simulator:
+    build:
+      context: ./simulator
+    env_file:
+      - .env
+    networks:
+      - swifteats-net
+    depends_on:
+      - redpanda
+
+volumes:
+  pgdata:
+  redisdata:
+  rabbitmqdata:
+  redpandadata:
+
+networks:
+  swifteats-net:
+    driver: bridge
