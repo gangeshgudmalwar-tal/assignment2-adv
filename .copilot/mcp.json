@@ -1,0 +1,57 @@
+{
+    "mcpServers": {
+        "filesystem": {
+            "type": "local",
+            "command": "npx",
+            "args": [
+                "-y",
+                "@modelcontextprotocol/server-filesystem",
+                "C:\\Users\\GangeshG\\Desktop\\Assignments\\assignment2-adv"
+            ],
+            "tools": []
+        },
+        "memory": {
+            "type": "local",
+            "command": "npx",
+            "args": [
+                "-y",
+                "@modelcontextprotocol/server-memory"
+            ],
+            "env": {
+                "MEMORY_FILE_PATH": "C:\\Users\\GangeshG\\Desktop\\Assignments\\assignment2-adv\\.copilot\\memory.json"
+            },
+            "tools": []
+        },
+        "sequentialThinking": {
+            "type": "local",
+            "command": "npx",
+            "args": [
+                "@smithery/cli",
+                "run",
+                "@mzxrai/mcp-sequential-thinking"
+            ],
+            "tools": []
+        },
+        "webSearch": {
+            "type": "local",
+            "command": "npx",
+            "args": [
+                "@smithery/cli",
+                "run",
+                "@mzxrai/mcp-webresearch"
+            ],
+            "tools": []
+        },
+        "prisma-postgres": {
+            "type": "http",
+            "url": "https://mcp.prisma.io/mcp"
+        },
+        "github": {
+            "type": "http",
+            "url": "https://api.githubcopilot.com/mcp/",
+            "headers": {
+                "Authorization": "Bearer YOUR_ACCESS_TOKEN"
+            }
+        }
+    }
+}

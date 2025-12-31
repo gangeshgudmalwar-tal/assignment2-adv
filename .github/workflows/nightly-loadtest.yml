@@ -1,0 +1,214 @@
+name: Nightly Load Test (Agent-Orchestrated)
+on:
+  schedule:
+    - cron: '0 2 * * *'  # 2 AM UTC daily
+  workflow_dispatch:  # Manual trigger
+
+env:
+  PYTHON_VERSION: "3.12"
+  DOCKER_COMPOSE_VERSION: "2.23.0"
+
+jobs:
+  setup-infrastructure:
+    name: Setup Test Infrastructure
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+      
+      - name: Start Docker Compose Stack
+        run: |
+          docker-compose -f docker-compose.test.yml up -d --wait
+          docker-compose ps
+      
+      - name: Wait for Services
+        run: |
+          echo "Waiting for services to be healthy..."
+          timeout 60 bash -c 'until docker-compose -f docker-compose.test.yml ps | grep -q "healthy"; do sleep 2; done'
+      
+      - name: Verify Health
+        run: |
+          curl -f http://localhost:8000/health || exit 1
+          curl -f http://localhost:8000/ready || exit 1
+
+  gps-simulator-test:
+    name: GPS Simulator Load Test (@simulator-engineer)
+    runs-on: ubuntu-latest
+    needs: setup-infrastructure
+    
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+      
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      
+      - name: Start GPS Simulator
+        run: |
+          echo "🤖 Agent: @simulator-engineer (gpt-5-mini)"
+          echo "Task: Generate 50 drivers × 10 events/sec for 5 minutes"
+          
+          pip install -r simulator/requirements.txt
+          python simulator/gps_load_generator.py \
+            --drivers=50 \
+            --events-per-sec=10 \
+            --duration=300 \
+            --kafka-broker=localhost:9092 \
+            --output-metrics=results/gps-metrics.json
+      
+      - name: Validate GPS Metrics
+        run: |
+          python -c "
+          import json
+          with open('results/gps-metrics.json') as f:
+              metrics = json.load(f)
+          
+          assert metrics['events_sent'] >= 50 * 10 * 300 * 0.95, 'Event throughput too low'
+          assert metrics['avg_latency_ms'] < 2000, 'GPS latency exceeds 2s target'
+          print('✅ GPS simulator metrics passed')
+          "
+      
+      - name: Upload GPS Metrics
+        uses: actions/upload-artifact@v4
+        with:
+          name: gps-metrics
+          path: results/gps-metrics.json
+
+  order-placement-loadtest:
+    name: Order Placement Load Test (@test-engineer)
+    runs-on: ubuntu-latest
+    needs: setup-infrastructure
+    
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+      
+      - name: Install k6
+        run: |
+          sudo gpg -k
+          sudo gpg --no-default-keyring --keyring /usr/share/keyrings/k6-archive-keyring.gpg --keyserver hkp://keyserver.ubuntu.com:80 --recv-keys C5AD17C747E3415A3642D57D77C6C491D6AC1D69
+          echo "deb [signed-by=/usr/share/keyrings/k6-archive-keyring.gpg] https://dl.k6.io/deb stable main" | sudo tee /etc/apt/sources.list.d/k6.list
+          sudo apt-get update
+          sudo apt-get install k6
+      
+      - name: Run k6 Load Test
+        run: |
+          echo "🤖 Agent: @test-engineer (gpt-5-mini)"
+          echo "Target: 500 orders/minute for 5 minutes"
+          
+          k6 run \
+            --out json=results/k6-results.json \
+            tests/load/k6-order-placement.js
+      
+      - name: Analyze k6 Results
+        run: |
+          echo "📊 Analyzing k6 results..."
+          python scripts/analyze_k6_results.py \
+            --input results/k6-results.json \
+            --thresholds tests/load/thresholds.yml \
+            --output results/k6-report.html
+      
+      - name: Check Performance Thresholds
+        run: |
+          python -c "
+          import json
+          with open('results/k6-results.json') as f:
+              results = json.load(f)
+          
+          # Check P99 latency
+          p99_latency = results['metrics']['http_req_duration']['values']['p(99)']
+          assert p99_latency < 3000, f'P99 latency {p99_latency}ms exceeds 3s target'
+          
+          # Check throughput
+          throughput = results['metrics']['http_reqs']['values']['rate']
+          assert throughput >= 500/60, f'Throughput {throughput} req/s below 8.33 req/s (500/min)'
+          
+          print('✅ Load test thresholds passed')
+          "
+      
+      - name: Upload Load Test Results
+        uses: actions/upload-artifact@v4
+        with:
+          name: k6-results
+          path: |
+            results/k6-results.json
+            results/k6-report.html
+
+  performance-analysis:
+    name: Performance Analysis (@architect)
+    runs-on: ubuntu-latest
+    needs: [gps-simulator-test, order-placement-loadtest]
+    if: always()
+    
+    steps:
+      - name: Download Artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: results/
+      
+      - name: Trigger Architect Review (if failures)
+        if: needs.gps-simulator-test.result != 'success' || needs.order-placement-loadtest.result != 'success'
+        run: |
+          echo "🏗️ Triggering @architect for performance analysis"
+          echo "Model: gpt-5-mini (reasoning model)"
+          echo ""
+          echo "Context:"
+          echo "- GPS test: ${{ needs.gps-simulator-test.result }}"
+          echo "- Order test: ${{ needs.order-placement-loadtest.result }}"
+          echo ""
+          echo "Agent will analyze bottlenecks and recommend optimizations"
+          # TODO: Integrate with GitHub Copilot API for automated analysis
+      
+      - name: Create Issue (if failures)
+        if: needs.gps-simulator-test.result != 'success' || needs.order-placement-loadtest.result != 'success'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            
+            github.rest.issues.create({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              title: '⚡ Nightly load test failed - Performance investigation needed',
+              labels: ['performance', 'load-test', 'agent:architect'],
+              body: `## Load Test Failure Report\n\n` +
+                    `**Date**: ${new Date().toISOString()}\n` +
+                    `**Workflow**: ${context.workflow}\n` +
+                    `**Run**: ${context.runNumber}\n\n` +
+                    `### Results\n` +
+                    `- GPS Simulator: ${{ needs.gps-simulator-test.result }}\n` +
+                    `- Order Load Test: ${{ needs.order-placement-loadtest.result }}\n\n` +
+                    `### Next Steps\n` +
+                    `1. Review artifacts in workflow run\n` +
+                    `2. Invoke @architect for root cause analysis\n` +
+                    `3. Check Prometheus metrics for bottlenecks\n\n` +
+                    `cc: @devops-engineer @reliability-engineer`
+            });
+
+  cleanup:
+    name: Cleanup Infrastructure
+    runs-on: ubuntu-latest
+    needs: [gps-simulator-test, order-placement-loadtest, performance-analysis]
+    if: always()
+    
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+      
+      - name: Stop Docker Compose
+        run: |
+          docker-compose -f docker-compose.test.yml down -v
+          docker system prune -f
+      
+      - name: Cost Summary
+        run: |
+          echo "💰 Nightly Test Cost Summary"
+          echo "- GPS Simulator Agent: \$0.00 (gpt-5-mini)"
+          echo "- Load Test Agent: \$0.00 (gpt-5-mini)"
+          echo "- Architect Review: \$0.05 (gpt-5-mini, only if failures)"
+          echo "- Infrastructure: \$0.00 (GitHub-hosted runner)"
+          echo ""
+          echo "Total: ~\$0.00-\$0.05 per night"

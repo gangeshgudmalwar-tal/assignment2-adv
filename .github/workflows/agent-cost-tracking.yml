@@ -1,0 +1,129 @@
+name: Agent Cost Tracking
+on:
+  schedule:
+    - cron: '0 0 * * *'  # Daily at midnight UTC
+  workflow_dispatch:
+
+jobs:
+  track-costs:
+    name: Daily Agent Cost Report
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+      
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      
+      - name: Install Dependencies
+        run: |
+          pip install requests pandas matplotlib
+      
+      - name: Fetch GitHub Copilot Usage
+        run: |
+          echo "📊 Fetching GitHub Copilot usage metrics..."
+          # TODO: Use GitHub Copilot API when available
+          # For now, placeholder script
+          python scripts/fetch_copilot_usage.py \
+            --output metrics/copilot-usage-$(date +%Y-%m-%d).json
+      
+      - name: Calculate Costs
+        run: |
+          python scripts/calculate_agent_costs.py \
+            --input metrics/copilot-usage-*.json \
+            --output metrics/cost-report.html
+      
+      - name: Check Budget Threshold
+        id: check-budget
+        run: |
+          python -c "
+          import json
+          from pathlib import Path
+          
+          # Load latest usage
+          latest_file = sorted(Path('metrics').glob('copilot-usage-*.json'))[-1]
+          with open(latest_file) as f:
+              usage = json.load(f)
+          
+          daily_cost = usage.get('total_cost_usd', 0)
+          budget_threshold = 10.00  # \$10/day
+          
+          print(f'Daily cost: \${daily_cost:.2f}')
+          print(f'Budget threshold: \${budget_threshold:.2f}')
+          
+          if daily_cost > budget_threshold:
+              print(f'::warning::Daily cost exceeds budget!')
+              exit(1)
+          
+          print(f'::set-output name=cost::{daily_cost}')
+          "
+      
+      - name: Generate Cost Dashboard
+        run: |
+          python scripts/generate_cost_dashboard.py \
+            --input metrics/ \
+            --output docs/cost-dashboard.html
+      
+      - name: Comment on High Cost
+        if: failure()
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const cost = '${{ steps.check-budget.outputs.cost }}';
+            
+            // Find or create tracking issue
+            const issues = await github.rest.issues.listForRepo({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              labels: 'agent-costs',
+              state: 'open'
+            });
+            
+            const body = `## 💰 Agent Cost Alert\n\n` +
+                         `Daily cost exceeded budget: \$${cost}\n\n` +
+                         `### Breakdown by Model\n` +
+                         `- gpt-5-mini: \$X.XX\n` +
+                         `- claude-3.5-haiku: \$X.XX\n` +
+                         `- gpt-5-mini: \$0.00 ✅\n` +
+                         `- grok-beta: \$0.00 ✅\n\n` +
+                         `### Recommendations\n` +
+                         `1. Review agent delegation rules\n` +
+                         `2. Increase usage of 0-cost models\n` +
+                         `3. Optimize context window sizes\n\n` +
+                         `See full report: [Cost Dashboard](docs/cost-dashboard.html)`;
+            
+            if (issues.data.length === 0) {
+              await github.rest.issues.create({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                title: '💰 Agent Cost Budget Exceeded',
+                labels: ['agent-costs', 'priority:high'],
+                body: body
+              });
+            } else {
+              await github.rest.issues.createComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: issues.data[0].number,
+                body: body
+              });
+            }
+      
+      - name: Upload Cost Report
+        uses: actions/upload-artifact@v4
+        with:
+          name: cost-report-${{ github.run_number }}
+          path: |
+            metrics/cost-report.html
+            docs/cost-dashboard.html
+      
+      - name: Commit Dashboard (if changed)
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add docs/cost-dashboard.html metrics/
+          git diff --quiet && git diff --staged --quiet || \
+            (git commit -m "chore: update agent cost dashboard [skip ci]" && git push)

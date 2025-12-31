@@ -1,0 +1,135 @@
+{
+  "copilot.chat.agent.enabled": true,
+  "copilot.agent.workspace.agentsFile": "${workspaceFolder}/agents.md",
+  "copilot.agent.workspace.agents": [
+    "@architect",
+    "@backend-engineer",
+    "@reliability-engineer",
+    "@data-engineer",
+    "@test-engineer",
+    "@security-engineer",
+    "@devops-engineer",
+    "@simulator-engineer",
+    "@story-engineer"
+  ],
+  "copilot.agent.modelSelection": {
+    "@architect": "gpt-5-mini",
+    "@backend-engineer": "gpt-5-mini",
+    "@reliability-engineer": "claude-3.5-haiku",
+    "@data-engineer": "grok-beta",
+    "@test-engineer": "gpt-5-mini",
+    "@security-engineer": "claude-3.5-haiku",
+    "@devops-engineer": "grok-beta",
+    "@simulator-engineer": "gpt-5-mini",
+    "@story-engineer": "gpt-5-mini"
+  },
+  "copilot.agent.skills": {
+    "skillsFile": "${workspaceFolder}/skills.md",
+    "workflowsFile": "${workspaceFolder}/workflows.md",
+    "agentSpecs": "${workspaceFolder}/.github/instructions/"
+  },
+  "copilot.agent.orchestration": {
+    "script": "${workspaceFolder}/scripts/orchestrate_agents.py",
+    "parallel": true,
+    "maxWorkers": 4
+  },
+  "copilot.agent.costTracking": true,
+  "copilot.agent.parallelExecution": true,
+  "copilot.agent.escalation.enabled": true,
+  
+  "python.defaultInterpreterPath": "${workspaceFolder}/.venv/bin/python",
+  "python.testing.pytestEnabled": true,
+  "python.testing.pytestArgs": [
+    "tests",
+    "-v",
+    "--cov=src",
+    "--cov-report=html",
+    "--cov-report=term"
+  ],
+  "python.linting.enabled": true,
+  "python.linting.pylintEnabled": false,
+  "python.linting.flake8Enabled": true,
+  "python.linting.flake8Args": [
+    "--max-line-length=100",
+    "--extend-ignore=E203,W503"
+  ],
+  "python.formatting.provider": "black",
+  "python.formatting.blackArgs": [
+    "--line-length=100"
+  ],
+  "python.analysis.typeCheckingMode": "basic",
+  "python.analysis.autoImportCompletions": true,
+  
+  "[python]": {
+    "editor.formatOnSave": true,
+    "editor.codeActionsOnSave": {
+      "source.organizeImports": "explicit"
+    },
+    "editor.rulers": [100]
+  },
+  
+  "files.exclude": {
+    "**/__pycache__": true,
+    "**/.pytest_cache": true,
+    "**/.mypy_cache": true,
+    "**/htmlcov": true,
+    "**/*.pyc": true
+  },
+  
+  "editor.suggestSelection": "first",
+  "editor.inlineSuggest.enabled": true,
+  "github.copilot.enable": {
+    "*": true,
+    "yaml": true,
+    "plaintext": true,
+    "markdown": true,
+    "python": true
+  },
+  
+  "workbench.colorCustomizations": {
+    "terminal.background": "#1e1e1e",
+    "terminal.foreground": "#cccccc"
+  },
+  
+  "terminal.integrated.defaultProfile.windows": "PowerShell",
+  "terminal.integrated.env.windows": {
+    "PYTHONPATH": "${workspaceFolder}/src"
+  },
+  
+  "rest-client.environmentVariables": {
+    "$shared": {
+      "baseUrl": "http://localhost:8000",
+      "apiVersion": "v1"
+    },
+    "local": {
+      "baseUrl": "http://localhost:8000"
+    },
+    "docker": {
+      "baseUrl": "http://app:8000"
+    }
+  },
+  
+  "yaml.schemas": {
+    "https://json.schemastore.org/github-workflow.json": ".github/workflows/*.yml"
+  },
+  
+  "todo-tree.general.tags": [
+    "BUG",
+    "HACK",
+    "FIXME",
+    "TODO",
+    "XXX",
+    "AGENT",
+    "ESCALATE"
+  ],
+  "todo-tree.highlights.customHighlight": {
+    "AGENT": {
+      "icon": "copilot",
+      "foreground": "#00ff00"
+    },
+    "ESCALATE": {
+      "icon": "arrow-up",
+      "foreground": "#ff6600"
+    }
+  }
+}
