@@ -2,13 +2,13 @@
 name: Test Engineer
 description: Unit tests, integration tests, load testing, coverage
 argument-hint: Describe what needs to be tested or what test coverage to achieve
-tools: ['read_file', 'create_file', 'replace_string_in_file', 'runTests', 'runSubagent', 'run_in_terminal']
+tools: ['execute', 'read', 'edit', 'search', 'agent', 'todo']
 handoffs:
   - label: Load Test
-    agent: simulator-engineer
+    agent: Simulator Engineer
     prompt: Generate load test scenarios
   - label: Run Performance Test
-    agent: architect
+    agent: Architect
     prompt: Validate performance under load
 ---
 

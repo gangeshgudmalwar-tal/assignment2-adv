@@ -1,0 +1,102 @@
+============================= test session starts =============================
+platform win32 -- Python 3.10.2, pytest-8.2.0, pluggy-1.6.0 -- C:\Users\GangeshG\AppData\Local\Programs\Python\Python310\python.exe
+cachedir: .pytest_cache
+rootdir: D:\Assignments\assignment2-adv
+plugins: anyio-4.4.0, Faker-25.2.0, asyncio-0.23.6, cov-5.0.0
+asyncio: mode=strict
+collecting ... collected 59 items
+
+src/tests/unit/test_order_service.py::TestOrderServiceInit::test_order_service_init PASSED [  1%]
+src/tests/unit/test_order_service.py::TestCreateOrder::test_create_order_creates_order_object PASSED [  3%]
+src/tests/unit/test_order_service.py::TestCreateOrder::test_create_order_calls_flush PASSED [  5%]
+src/tests/unit/test_order_service.py::TestCreateOrder::test_create_order_adds_outbox_message PASSED [  6%]
+src/tests/unit/test_order_service.py::TestCreateOrder::test_create_order_with_notes PASSED [  8%]
+src/tests/unit/test_order_service.py::TestGetOrder::test_get_order_returns_none_placeholder PASSED [ 10%]
+src/tests/unit/test_order_service.py::TestUpdateStatus::test_update_status_validates_transition PASSED [ 11%]
+src/tests/unit/test_order_service.py::TestUpdateStatus::test_update_status_with_reason PASSED [ 13%]
+src/tests/unit/test_order_service.py::TestOrderServiceLogging::test_create_order_logs_on_start PASSED [ 15%]
+src/tests/unit/test_order_service.py::TestOrderServiceLogging::test_create_order_logs_on_error PASSED [ 16%]
+src/tests/unit/test_order_state_machine.py::TestOrderStateMachine::test_valid_pending_to_confirmed PASSED [ 18%]
+src/tests/unit/test_order_state_machine.py::TestOrderStateMachine::test_valid_confirmed_to_preparing PASSED [ 20%]
+src/tests/unit/test_order_state_machine.py::TestOrderStateMachine::test_valid_preparing_to_ready PASSED [ 22%]
+src/tests/unit/test_order_state_machine.py::TestOrderStateMachine::test_valid_ready_to_picked_up PASSED [ 23%]
+src/tests/unit/test_order_state_machine.py::TestOrderStateMachine::test_valid_picked_up_to_delivered PASSED [ 25%]
+src/tests/unit/test_order_state_machine.py::TestOrderStateMachine::test_invalid_pending_to_ready PASSED [ 27%]
+src/tests/unit/test_order_state_machine.py::TestOrderStateMachine::test_invalid_pending_to_preparing PASSED [ 28%]
+src/tests/unit/test_order_state_machine.py::TestOrderStateMachine::test_invalid_confirmed_to_pending PASSED [ 30%]
+src/tests/unit/test_order_state_machine.py::TestOrderStateMachine::test_invalid_preparing_to_confirmed PASSED [ 32%]
+src/tests/unit/test_order_state_machine.py::TestOrderStateMachine::test_invalid_delivered_to_pending PASSED [ 33%]
+src/tests/unit/test_order_state_machine.py::TestOrderStateMachine::test_invalid_same_state PASSED [ 35%]
+src/tests/unit/test_order_state_machine.py::TestOrderStateMachine::test_invalid_ready_to_ready PASSED [ 37%]
+src/tests/unit/test_order_state_machine.py::TestOrderStateMachine::test_valid_cancel_from_pending PASSED [ 38%]
+src/tests/unit/test_order_state_machine.py::TestOrderStateMachine::test_valid_cancel_from_confirmed PASSED [ 40%]
+src/tests/unit/test_order_state_machine.py::TestOrderStateMachine::test_valid_cancel_from_preparing PASSED [ 42%]
+src/tests/unit/test_order_state_machine.py::TestOrderStateMachine::test_invalid_cancel_from_ready PASSED [ 44%]
+src/tests/unit/test_order_state_machine.py::TestOrderStateMachine::test_invalid_cancel_from_picked_up PASSED [ 45%]
+src/tests/unit/test_order_state_machine.py::TestOrderStateMachine::test_invalid_cancel_from_delivered PASSED [ 47%]
+src/tests/unit/test_order_state_machine.py::TestOrderStateMachine::test_transition_dict_has_all_statuses PASSED [ 49%]
+src/tests/unit/test_order_state_machine.py::TestOrderStateMachine::test_pending_state_transitions PASSED [ 50%]
+src/tests/unit/test_order_state_machine.py::TestOrderStateMachine::test_confirmed_state_transitions PASSED [ 52%]
+src/tests/unit/test_order_state_machine.py::TestOrderStateMachine::test_preparing_state_transitions PASSED [ 54%]
+src/tests/unit/test_order_state_machine.py::TestOrderStateMachine::test_ready_state_transitions PASSED [ 55%]
+src/tests/unit/test_order_state_machine.py::TestOrderStateMachine::test_picked_up_state_transitions PASSED [ 57%]
+src/tests/unit/test_order_state_machine.py::TestOrderStateMachine::test_delivered_is_final PASSED [ 59%]
+src/tests/unit/test_order_state_machine.py::TestOrderStateMachine::test_cancelled_is_final PASSED [ 61%]
+src/tests/unit/test_order_state_machine.py::TestOrderStateMachine::test_full_lifecycle_path PASSED [ 62%]
+src/tests/unit/test_order_state_machine.py::TestOrderStateMachine::test_cancellation_lifecycle_path PASSED [ 64%]
+src/tests/unit/test_order_state_machine.py::TestOrderStateMachine::test_validate_transition_raises_on_invalid PASSED [ 66%]
+src/tests/unit/test_order_state_machine.py::TestOrderStateMachine::test_validate_transition_raises_on_backward PASSED [ 67%]
+src/tests/unit/test_order_state_machine.py::TestOrderStateMachine::test_validate_transition_error_includes_status_values PASSED [ 69%]
+src/tests/unit/test_payment_service.py::TestPaymentService::TestProcessPayment::test_process_payment_success_happy_path PASSED [ 71%]
+src/tests/unit/test_payment_service.py::TestPaymentService::TestProcessPayment::test_process_payment_returns_uuid_transaction_id PASSED [ 72%]
+src/tests/unit/test_payment_service.py::TestPaymentService::TestProcessPayment::test_process_payment_failure PASSED [ 74%]
+src/tests/unit/test_payment_service.py::TestPaymentService::TestProcessPayment::test_process_payment_idempotency_prevents_duplicate_charges PASSED [ 76%]
+src/tests/unit/test_payment_service.py::TestPaymentService::TestProcessPayment::test_process_payment_idempotency_different_keys_different_results PASSED [ 77%]
+src/tests/unit/test_payment_service.py::TestPaymentService::TestProcessPayment::test_process_payment_respects_success_rate PASSED [ 79%]
+src/tests/unit/test_payment_service.py::TestPaymentService::TestProcessPayment::test_process_payment_simulates_latency PASSED [ 81%]
+src/tests/unit/test_payment_service.py::TestPaymentService::TestCircuitBreaker::test_circuit_breaker_opens_after_5_failures PASSED [ 83%]
+src/tests/unit/test_payment_service.py::TestPaymentService::TestCircuitBreaker::test_circuit_breaker_rejects_requests_when_open PASSED [ 84%]
+src/tests/unit/test_payment_service.py::TestPaymentService::TestCircuitBreaker::test_circuit_breaker_recovers_after_timeout PASSED [ 86%]
+src/tests/unit/test_payment_service.py::TestPaymentService::TestRetryLogic::test_exponential_backoff_timing_1s_2s_4s_8s PASSED [ 88%]
+src/tests/unit/test_payment_service.py::TestPaymentService::TestRetryLogic::test_payment_timeout_triggers_retry PASSED [ 89%]
+src/tests/unit/test_payment_service.py::TestPaymentService::TestPaymentGatewayMock::test_payment_gateway_90_percent_success_rate PASSED [ 91%]
+src/tests/unit/test_payment_service.py::TestPaymentService::TestPaymentGatewayMock::test_payment_gateway_artificial_latency PASSED [ 93%]
+src/tests/unit/test_payment_service.py::TestPaymentService::TestPaymentGatewayMock::test_payment_gateway_various_latencies PASSED [ 94%]
+src/tests/unit/test_payment_service.py::TestPaymentService::TestPaymentServiceAvailability::test_can_process_when_circuit_closed PASSED [ 96%]
+src/tests/unit/test_payment_service.py::TestPaymentService::TestPaymentServiceAvailability::test_cannot_process_when_circuit_open PASSED [ 98%]
+src/tests/unit/test_payment_service.py::TestPaymentService::TestPaymentServiceAvailability::test_can_process_in_half_open_state PASSED [100%]
+
+============================== warnings summary ===============================
+C:\Users\GangeshG\AppData\Local\Programs\Python\Python310\lib\site-packages\starlette\formparsers.py:12
+  C:\Users\GangeshG\AppData\Local\Programs\Python\Python310\lib\site-packages\starlette\formparsers.py:12: PendingDeprecationWarning: Please use `import python_multipart` instead.
+    import multipart
+
+C:\Users\GangeshG\AppData\Local\Programs\Python\Python310\lib\site-packages\pydantic\fields.py:770
+  C:\Users\GangeshG\AppData\Local\Programs\Python\Python310\lib\site-packages\pydantic\fields.py:770: PydanticDeprecatedSince20: `min_items` is deprecated and will be removed, use `min_length` instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.7/migration/
+    warn('`min_items` is deprecated and will be removed, use `min_length` instead', DeprecationWarning)
+
+C:\Users\GangeshG\AppData\Local\Programs\Python\Python310\lib\site-packages\pydantic\_internal\_config.py:284
+C:\Users\GangeshG\AppData\Local\Programs\Python\Python310\lib\site-packages\pydantic\_internal\_config.py:284
+  C:\Users\GangeshG\AppData\Local\Programs\Python\Python310\lib\site-packages\pydantic\_internal\_config.py:284: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.7/migration/
+    warnings.warn(DEPRECATION_MESSAGE, DeprecationWarning)
+
+src/tests/unit/test_order_service.py: 9 warnings
+src/tests/unit/test_payment_service.py: 15 warnings
+  C:\Users\GangeshG\AppData\Local\Programs\Python\Python310\lib\site-packages\pytest_asyncio\plugin.py:894: DeprecationWarning: There is no current event loop
+    _loop = asyncio.get_event_loop()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+
+---------- coverage: platform win32, python 3.10.2-final-0 -----------
+Name                                     Stmts   Miss  Cover   Missing
+----------------------------------------------------------------------
+src\app\services\__init__.py                 3      0   100%
+src\app\services\order_service.py           37      5    86%   185-194
+src\app\services\payment_service.py         41      6    85%   72-77, 116-123
+src\app\services\restaurant_service.py      62     48    23%   24-25, 42-85, 102-131, 143-145, 159-165, 177-204
+src\app\state\__init__.py                    0      0   100%
+src\app\state\order_state_machine.py        17      0   100%
+----------------------------------------------------------------------
+TOTAL                                      160     59    63%
+
+====================== 59 passed, 28 warnings in 32.58s =======================

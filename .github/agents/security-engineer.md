@@ -2,7 +2,7 @@
 name: Security Engineer
 description: Authentication, authorization, input validation, security scanning
 argument-hint: Describe the security requirement or vulnerability to address
-tools: ['read_file', 'create_file', 'replace_string_in_file', 'runSubagent', 'grep_search', 'get_errors']
+tools: ['execute', 'read', 'edit', 'search', 'agent', 'memory', 'todo']
 handoffs:
   - label: Implement Auth
     agent: backend-engineer

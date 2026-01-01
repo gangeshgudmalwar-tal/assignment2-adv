@@ -2,7 +2,7 @@
 name: Story Engineer
 description: Convert PRD requirements into structured user stories with acceptance criteria
 argument-hint: Describe the PRD section or feature to convert into stories
-tools: ['read_file', 'create_file', 'replace_string_in_file', 'semantic_search', 'runSubagent']
+tools: ['read', 'edit/createFile', 'edit/editFiles', 'agent', 'todo']
 handoffs:
   - label: Implement Stories
     agent: Backend Engineer

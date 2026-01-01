@@ -2,13 +2,13 @@
 name: Simulator Engineer
 description: Load generation, mock data, test data, data simulation
 argument-hint: Describe the test data or load simulation needed
-tools: ['read_file', 'create_file', 'replace_string_in_file', 'run_in_terminal', 'runSubagent']
+tools: ['execute', 'read', 'edit', 'search', 'agent']
 handoffs:
   - label: Run Load Test
-    agent: test-engineer
+    agent: Test Engineer
     prompt: Execute load test with generated data
   - label: Validate Results
-    agent: architect
+    agent: Architect
     prompt: Analyze load test results
 ---
 
