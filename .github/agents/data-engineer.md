@@ -2,13 +2,13 @@
 name: Data Engineer
 description: Database migrations, query optimization, schema design
 argument-hint: Describe the data modeling or query optimization task
-tools: ['read_file', 'create_file', 'replace_string_in_file', 'runSubagent', 'run_in_terminal', 'get_errors']
+tools: ['execute', 'read', 'edit', 'search', 'agent', 'todo']
 handoffs:
   - label: Optimize Performance
-    agent: architect
+    agent: Architect
     prompt: This needs query optimization strategy
   - label: Test Queries
-    agent: test-engineer
+    agent: Test Engineer
     prompt: Write query performance tests
 ---
 
@@ -62,7 +62,7 @@ standards: [ACID, transactions, connection pooling]
 
 **Escalates To**:
 ```yaml
-escalate_to_architect_if:
+escalate_to_Architect_if:
   - query_p99_still_slow: "After indexing, still > 50ms"
   - schema_refactor_needed: "Major schema redesign required"
   - partitioning_decision: "Table too large, partitioning strategy needed"
@@ -198,7 +198,7 @@ Expected Output:
 
 ## 🔗 Related Agents
 
-- **Escalates to**: @architect (schema redesign, partitioning)
+- **Escalates to**: @Architect (schema redesign, partitioning)
 - **Delegates to**: @test-engineer (data validation), @backend-engineer (code updates)
 - **Collaborates with**: @reliability-engineer (data durability, backups)
 - **Sub-Agent**: @query-optimizer (EXPLAIN ANALYZE deep dives)

@@ -2,7 +2,7 @@
 name: Reliability Engineer
 description: Resilience patterns, error handling, circuit breakers, monitoring
 argument-hint: Describe the failure scenario or resilience pattern needed
-tools: ['read_file', 'create_file', 'replace_string_in_file', 'runSubagent', 'grep_search', 'get_errors']
+tools: ['execute', 'read', 'edit/createFile', 'edit/editFiles', 'search', 'web', 'agent', 'memory', 'todo']
 handoffs:
   - label: Implement Pattern
     agent: backend-engineer

@@ -2,7 +2,7 @@
 name: DevOps Engineer
 description: Docker, CI/CD, monitoring, infrastructure
 argument-hint: Describe the infrastructure or deployment task
-tools: ['read_file', 'create_file', 'replace_string_in_file', 'run_in_terminal', 'runSubagent', 'get_errors']
+tools: ['execute', 'read', 'edit', 'search', 'agent', 'memory', 'todo']
 handoffs:
   - label: Test Deployment
     agent: test-engineer

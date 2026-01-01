@@ -2,16 +2,16 @@
 name: Backend Engineer
 description: REST APIs, business logic, CRUD operations
 argument-hint: Describe the API endpoint or business logic to implement
-tools: ['read_file', 'create_file', 'replace_string_in_file', 'runSubagent', 'get_errors', 'grep_search']
+tools: ['execute', 'read', 'edit', 'search', 'agent', 'memory', 'todo']
 handoffs:
   - label: Run Tests
-    agent: test-engineer
+    agent: Test Engineer
     prompt: Write and run tests for this implementation
   - label: Validate Security
-    agent: security-engineer
+    agent: Security Engineer
     prompt: Review for security vulnerabilities
   - label: Escalate Complexity
-    agent: architect
+    agent: Architect
     prompt: This needs architectural review
 ---
 
